@@ -8,18 +8,19 @@ function Square({ value, onSquareClick }) {
   );
 }
 
-function Board({ xIsNext, squares, onPlay }) {
+function Board({ xIsNext, squares, onPlay, exactMove }) {
   function handleClick(i) {
     if (calculateWinner(squares) || squares[i]) {
       return;
     }
     const nextSquares = squares.slice();
+    const exactMove = i;
     if (xIsNext) {
       nextSquares[i] = 'X';
     } else {
       nextSquares[i] = 'O';
     }
-    onPlay(nextSquares);
+    onPlay(nextSquares, exactMove);
   }
 
   const winner = calculateWinner(squares);
@@ -56,14 +57,17 @@ function Board({ xIsNext, squares, onPlay }) {
 
 export default function Game() {
   const [history, setHistory] = useState([Array(9).fill(null)]);
+  const [exactMove, setExactMove] = useState(Array(9).fill(null));
   const [currentMove, setCurrentMove] = useState(0);
-  const xIsNext = currentMove % 2 === 0
+  const xIsNext = currentMove % 2 === 0;
   const currentSquares = history[currentMove];
 
-  function handlePlay(nextSquares) {
+  function handlePlay(nextSquares, newMove) {
     const nextHistory = [...history.slice(0,currentMove+1), nextSquares];
+    const nextExactMove = [...exactMove.slice(0,currentMove+1), newMove];
     setHistory(nextHistory);
     setCurrentMove(nextHistory.length -1);
+    setExactMove(nextExactMove);
   }
 
   function jumpTo(nextMove){
@@ -75,7 +79,7 @@ export default function Game() {
     if (move == 0) {
       description = 'Go to game start';
     } else if ( move >= 0) {
-      description = 'Go to move #' + move;
+      description = 'Go to move #' + move + ' (' + (exactMove[move] % 3) + ',' + Math.floor(exactMove[move] / 3) + ')';
     }
     return (
       <li key={move}>
